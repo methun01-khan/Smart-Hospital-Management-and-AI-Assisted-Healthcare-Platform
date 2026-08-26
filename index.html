@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisPulse AI - Smart Hospital Management & Clinical Intelligence</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+            },
+            accent: {
+              blue: '#38bdf8',
+              indigo: '#818cf8',
+              rose: '#f43f5e',
+              amber: '#f59e0b',
+              emerald: '#10b981'
+            },
+            dark: {
+              card: '#0f172a',
+              border: '#1e293b',
+              surface: '#090d16'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Glass Effect */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.45);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Glows & Pulses */
+    .glow-cyan {
+      box-shadow: 0 0 20px -5px rgba(20, 184, 166, 0.3);
+    }
+    .glow-rose {
+      box-shadow: 0 0 20px -5px rgba(244, 63, 94, 0.35);
+    }
+
+    /* Print Preview styling */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        color: #000 !important;
+        background: #fff !important;
+      }
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col overflow-hidden text-slate-200 antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- TOP HEADER -->
+  <header class="h-16 border-b border-dark-border glass-panel flex items-center justify-between px-4 sm:px-6 z-40 shrink-0">
+    <!-- Brand Logo -->
+    <div class="flex items-center gap-3">
+      <button id="mobileMenuBtn" class="lg:hidden p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-teal-400 to-accent-blue p-0.5 glow-cyan flex items-center justify-center">
+          <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+            <i data-lucide="activity" class="w-5 h-5 text-brand-500 animate-pulse"></i>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">AegisPulse</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/30 rounded">AI OS 4.0</span>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-none hidden sm:block">Smart Hospital Intelligence & Clinical CDSS</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live System Ticker & Search -->
+    <div class="hidden md:flex items-center gap-4 flex-1 max-w-xl mx-8">
+      <div class="relative w-full">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input 
+          type="text" 
+          id="globalSearchInput"
+          placeholder="Search patient MRN, doctor, ICD-10 code, drug, or test..." 
+          class="w-full bg-slate-900/90 border border-slate-800 focus:border-brand-500 rounded-xl pl-9 pr-12 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-all"
+        />
+        <kbd class="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] bg-slate-800 text-slate-400 rounded border border-slate-700">⌘K</kbd>
+      </div>
+    </div>
+
+    <!-- Right Controls: Role Switcher, Alerts & User -->
+    <div class="flex items-center gap-3">
+      <!-- Role Switcher -->
+      <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 text-xs">
+        <span class="text-slate-400 text-[11px] px-2 hidden xl:inline flex items-center gap-1">
+          <i data-lucide="shield" class="w-3.5 h-3.5 text-brand-400"></i> Role:
+        </span>
+        <select id="roleSelector" class="bg-transparent text-xs text-brand-400 font-medium focus:outline-none cursor-pointer py-0.5 px-1 rounded pr-2">
+          <option value="doctor" class="bg-slate-900 text-slate-200">Doctor (Clinical AI)</option>
+          <option value="admin" class="bg-slate-900 text-slate-200">Admin (Hospital Ops)</option>
+          <option value="patient" class="bg-slate-900 text-slate-200">Patient Portal</option>
+          <option value="receptionist" class="bg-slate-900 text-slate-200">Receptionist (Front Desk)</option>
+          <option value="lab" class="bg-slate-900 text-slate-200">Lab Technician</option>
+          <option value="pharmacist" class="bg-slate-900 text-slate-200">Pharmacist</option>
+        </select>
+      </div>
+
+      <!-- WebSocket Real-time Status Badge -->
+      <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-slate-900/80 border border-slate-800 rounded-lg text-[11px]">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+        <span class="text-slate-300 font-medium">WS Live</span>
+      </div>
+
+      <!-- Notification Trigger -->
+      <div class="relative">
+        <button id="notifDropdownBtn" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 relative">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="notifBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-accent-rose text-white text-[9px] font-bold rounded-full flex items-center justify-center">3</span>
+        </button>
+        <!-- Notifications Modal / Menu -->
+        <div id="notifMenu" class="hidden absolute right-0 mt-2 w-80 sm:w-96 glass-panel rounded-2xl shadow-2xl p-4 border border-slate-800 z-50">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-brand-400"></i> Real-time Feed (Redis/WS)
+            </h4>
+            <button onclick="clearNotifs()" class="text-[10px] text-brand-400 hover:underline">Mark all read</button>
+          </div>
+          <div class="divide-y divide-slate-800/60 max-h-72 overflow-y-auto" id="notifList">
+            <!-- Dynamic Notifications -->
+          </div>
+        </div>
+      </div>
+
+      <!-- User Profile Avatar -->
+      <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
+        <img src="Methun Professional Phonto.jpeg" alt="Dr. Md Methun Hossain" class="w-8 h-8 rounded-xl object-cover ring-1 ring-brand-500/40">
+        <div class="hidden lg:block text-left">
+          <div class="text-xs font-semibold text-slate-200" id="currentUserName">Dr. Md Methun Hossain, </div>
+          <div class="text-[10px] text-brand-400 font-mono" id="currentUserRoleTitle">Chief of Cardiology & CDSS</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY CONTAINER (SIDEBAR + WORKSPACE) -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="w-64 glass-panel border-r border-dark-border flex flex-col justify-between shrink-0 transition-transform duration-300 lg:translate-x-0 -translate-x-full absolute lg:relative z-30 h-full">
+      <div class="p-3 space-y-6 overflow-y-auto">
+        <!-- Main Core Modules -->
+        <div>
+          <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Core Platform</p>
+          <nav class="space-y-1" id="navModules">
+            <button onclick="switchTab('cdss')" data-tab="cdss" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-brand-400 bg-brand-500/10 border border-brand-500/20 transition-all">
+              <i data-lucide="brain-circuit" class="w-4 h-4 text-brand-400"></i>
+              <span>AI Clinical Decision (CDSS)</span>
+              <span class="ml-auto text-[9px] bg-brand-500 text-slate-950 font-bold px-1.5 py-0.2 rounded">4 ML</span>
+            </button>
+
+            <button onclick="switchTab('emr')" data-tab="emr" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 transition-all">
+              <i data-lucide="folder-git-2" class="w-4 h-4 text-slate-400"></i>
+              <span>Patient 360° & EMR</span>
+            </button>
+
+            <button onclick="switchTab('appointments')" data-tab="appointments" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 transition-all">
+              <i data-lucide="calendar-clock" class="w-4 h-4 text-slate-400"></i>
+              <span>Smart Appointments</span>
+            </button>
+
+            <button onclick="switchTab('prescriptions')" data-tab="prescriptions" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 transition-all">
+              <i data-lucide="pill" class="w-4 h-4 text-slate-400"></i>
+              <span>Rx & Digital Prescriptions</span>
+            </button>
+
+            <button onclick="switchTab('lab')" data-tab="lab" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 transition-all">
+              <i data-lucide="microscope" class="w-4 h-4 text-slate-400"></i>
+              <span>Lab Diagnostics & LIS</span>
+            </button>
+
+            <button onclick="switchTab('pharmacy')" data-tab="pharmacy" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 transition-all">
+              <i data-lucide="boxes" class="w-4 h-4 text-slate-400"></i>
+              <span>Pharmacy & Inventory</span>
+              <span class="ml-auto text-[9px] bg-accent-rose/20 text-accent-rose font-semibold px-1.5 rounded">2 Low</span>
+            </button>
+
+            <button onclick="switchTab('billing')" data-tab="billing" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 transition-all">
+              <i data-lucide="receipt" class="w-4 h-4 text-slate-400"></i>
+              <span>Billing & Claims (EDI)</span>
+            </button>
+
+            <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 transition-all">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-400"></i>
+              <span>Analytics & KPIs</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- System & Security -->
+        <div>
+          <p class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Governance & SecOps</p>
+          <div class="space-y-1">
+            <button onclick="switchTab('audit')" data-tab="audit" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Audit Logs & RBAC</span>
+            </button>
+            <button onclick="openApiDocModal()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60">
+              <i data-lucide="code-2" class="w-4 h-4"></i>
+              <span>REST & FastAPI Docs</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick AI Service Engine Health Status -->
+      <div class="p-3 border-t border-dark-border bg-slate-950/70 m-2 rounded-xl border border-slate-800">
+        <div class="flex items-center justify-between text-[11px] mb-2">
+          <span class="text-slate-400 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> FastAPI ML Engine
+          </span>
+          <span class="text-brand-400 font-mono text-[10px]">99.98% Up</span>
+        </div>
+        <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+          <div class="bg-gradient-to-r from-brand-500 to-accent-blue h-full w-[92%]"></div>
+        </div>
+        <div class="flex justify-between text-[9px] text-slate-400 font-mono mt-1.5">
+          <span>Latency: 14ms</span>
+          <span>XGBoost + SHAP</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN INTERACTIVE CONTENT AREA -->
+    <main id="mainContentArea" class="flex-1 overflow-y-auto bg-slate-950 p-4 sm:p-6 lg:p-8 space-y-6">
+      
+      <!-- TAB 1: AI CLINICAL DECISION SUPPORT (CDSS) -->
+      <section id="tab-cdss" class="space-y-6">
+        <!-- Hero Header -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-800/80 pb-5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/30 flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3 h-3"></i> Real-time AI Pipeline Active
+              </span>
+              <span class="text-xs text-slate-400 font-mono">Model Ver: v2.4-XGBoost-Explain</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1 tracking-tight">AI Clinical Decision Support Engine</h1>
+            <p class="text-xs sm:text-sm text-slate-400">Multi-disease predictive risk scoring with SHAP (SHapley Additive exPlanations) attribution matrix.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="resetCdssForm()" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 font-medium rounded-xl border border-slate-800 transition-all flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Default
+            </button>
+            <button onclick="runAiPrediction()" class="px-4 py-2 bg-gradient-to-r from-brand-600 to-teal-500 hover:from-brand-500 hover:to-teal-400 text-xs font-semibold text-slate-950 rounded-xl shadow-lg glow-cyan flex items-center gap-2 transition-all">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i> Recompute All Models
+            </button>
+          </div>
+        </div>
+
+        <!-- Clinical Disclaimer Alert Banner -->
+        <div class="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-3">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+          <div class="text-xs text-slate-300 leading-relaxed">
+            <strong class="text-amber-300 font-semibold">Clinical Decision Support Disclaimer:</strong> 
+            AegisPulse AI models are engineered as assistive clinical validation tools to aid certified healthcare professionals. Predictions should be interpreted alongside formal diagnostic testing, imaging, and qualified clinical judgment.
+          </div>
+        </div>
+
+        <!-- AI Grid: Inputs vs Real-time Predictions & SHAP -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- LEFT COL: Multi-Model Parameter Inputs -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="sliders" class="w-4 h-4 text-brand-400"></i>
+                  <h3 class="text-sm font-bold text-white">Patient Biomarker Telemetry</h3>
+                </div>
+                <span class="text-[11px] text-brand-400 font-mono bg-brand-500/10 px-2 py-0.5 rounded">Target: Marcus Vance (MRN-8842)</span>
+              </div>
+
+              <!-- Selected Active Model Tab -->
+              <div class="grid grid-cols-4 gap-1 p-1 bg-slate-900 rounded-xl border border-slate-800 text-[11px] font-medium" id="aiModelSelector">
+                <button onclick="selectAiModel('diabetes')" id="mBtn-diabetes" class="py-1.5 text-center rounded-lg bg-brand-500 text-slate-950 font-bold transition-all">Diabetes</button>
+                <button onclick="selectAiModel('heart')" id="mBtn-heart" class="py-1.5 text-center rounded-lg text-slate-400 hover:text-white transition-all">Cardio</button>
+                <button onclick="selectAiModel('hypertension')" id="mBtn-hypertension" class="py-1.5 text-center rounded-lg text-slate-400 hover:text-white transition-all">HyperT</button>
+                <button onclick="selectAiModel('kidney')" id="mBtn-kidney" class="py-1.5 text-center rounded-lg text-slate-400 hover:text-white transition-all">CKD</button>
+              </div>
+
+              <!-- Sliders / Controls (Dynamically Reactive) -->
+              <div class="space-y-4 pt-2">
+                <!-- Slider 1: Fasting Glucose / Blood Sugar -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-300 font-medium">Fasting Plasma Glucose</span>
+                    <span class="font-mono text-brand-400 font-bold" id="val-glucose">148 mg/dL</span>
+                  </div>
+                  <input type="range" id="input-glucose" min="60" max="280" value="148" oninput="updateLiveInputs()" class="w-full accent-brand-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer">
+                  <div class="flex justify-between text-[9px] text-slate-400 font-mono mt-0.5">
+                    <span>70 (Normal)</span>
+                    <span>126 (Diabetic threshold)</span>
+                    <span>280 (High)</span>
+                  </div>
+                </div>
+
+                <!-- Slider 2: Blood Pressure (Systolic) -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-300 font-medium">Systolic Blood Pressure</span>
+                    <span class="font-mono text-brand-400 font-bold" id="val-bp">142 mmHg</span>
+                  </div>
+                  <input type="range" id="input-bp" min="80" max="210" value="142" oninput="updateLiveInputs()" class="w-full accent-brand-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer">
+                  <div class="flex justify-between text-[9px] text-slate-400 font-mono mt-0.5">
+                    <span>110 Optimal</span>
+                    <span>130 Stage 1</span>
+                    <span>180 Crisis</span>
+                  </div>
+                </div>
+
+                <!-- Slider 3: BMI (Body Mass Index) -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-300 font-medium">BMI (Body Mass Index)</span>
+                    <span class="font-mono text-brand-400 font-bold" id="val-bmi">31.4 kg/m²</span>
+                  </div>
+                  <input type="range" id="input-bmi" min="16" max="50" step="0.1" value="31.4" oninput="updateLiveInputs()" class="w-full accent-brand-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer">
+                </div>
+
+                <!-- Slider 4: Serum Creatinine / Kidney metric -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-300 font-medium">Serum Creatinine (CKD/eGFR)</span>
+                    <span class="font-mono text-brand-400 font-bold" id="val-creatinine">1.45 mg/dL</span>
+                  </div>
+                  <input type="range" id="input-creatinine" min="0.4" max="5.0" step="0.05" value="1.45" oninput="updateLiveInputs()" class="w-full accent-brand-500 bg-slate-800 h-1.5 rounded-lg cursor-pointer">
+                </div>
+
+                <!-- Grid 2-col for Age and Cholesterol -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">Patient Age</label>
+                    <input type="number" id="input-age" value="54" min="18" max="100" onchange="updateLiveInputs()" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-mono focus:border-brand-500 focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">Total Cholesterol (mg/dL)</label>
+                    <input type="number" id="input-cholesterol" value="238" min="100" max="400" onchange="updateLiveInputs()" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-mono focus:border-brand-500 focus:outline-none">
+                  </div>
+                </div>
+
+                <!-- Family History Toggle & Smoking -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                    <input type="checkbox" id="input-fam-hist" checked onchange="updateLiveInputs()" class="accent-brand-500 rounded">
+                    <span class="text-xs text-slate-300 font-medium">Family History</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                    <input type="checkbox" id="input-smoker" checked onchange="updateLiveInputs()" class="accent-brand-500 rounded">
+                    <span class="text-xs text-slate-300 font-medium">Smoker / Vaper</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preprocessing Pipeline status -->
+            <div class="p-4 rounded-2xl glass-card border border-slate-800 text-xs space-y-2">
+              <div class="flex items-center justify-between font-mono text-[11px]">
+                <span class="text-slate-400">ML Pipeline:</span>
+                <span class="text-brand-400 font-bold">StandardScaler ➔ XGBoost ➔ TreeSHAP</span>
+              </div>
+              <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Cross-validation AUC-ROC score: 0.941 on clinical benchmark</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COL: Dynamic Prediction Gauge, SHAP Breakdown & Protocol -->
+          <div class="lg:col-span-7 space-y-5">
+            
+            <!-- Risk Gauge & Model Overview Card -->
+            <div class="glass-panel p-6 rounded-2xl border border-slate-800 relative overflow-hidden">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                  <span class="text-[10px] uppercase font-bold tracking-widest text-brand-400" id="currentModelLabel">Diabetes Risk Assessment</span>
+                  <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    Inference Confidence Score
+                    <span id="riskBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-400 border border-rose-500/30 glow-rose">HIGH RISK</span>
+                  </h2>
+                </div>
+                <div class="text-right">
+                  <div class="text-3xl font-black font-mono text-white tracking-tight" id="riskPercentText">78.4%</div>
+                  <span class="text-[10px] text-slate-400">Predicted Probabilistic Risk</span>
+                </div>
+              </div>
+
+              <!-- Multi-Disease 4-Matrix Quick Glance -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800/80">
+                  <div class="text-[10px] text-slate-400">Diabetes (PIMA)</div>
+                  <div class="text-sm font-bold text-rose-400 font-mono mt-0.5" id="mini-diabetes">78.4% (High)</div>
+                  <div class="w-full bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+                    <div id="bar-diabetes" class="bg-rose-500 h-full" style="width: 78.4%"></div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800/80">
+                  <div class="text-[10px] text-slate-400">Cardiovascular</div>
+                  <div class="text-sm font-bold text-amber-400 font-mono mt-0.5" id="mini-heart">64.2% (Med)</div>
+                  <div class="w-full bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+                    <div id="bar-heart" class="bg-amber-400 h-full" style="width: 64.2%"></div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800/80">
+                  <div class="text-[10px] text-slate-400">Hypertension</div>
+                  <div class="text-sm font-bold text-rose-400 font-mono mt-0.5" id="mini-hyper">71.0% (High)</div>
+                  <div class="w-full bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+                    <div id="bar-hyper" class="bg-rose-500 h-full" style="width: 71%"></div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800/80">
+                  <div class="text-[10px] text-slate-400">CKD (Kidney)</div>
+                  <div class="text-sm font-bold text-emerald-400 font-mono mt-0.5" id="mini-ckd">24.5% (Low)</div>
+                  <div class="w-full bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+                    <div id="bar-ckd" class="bg-emerald-400 h-full" style="width: 24.5%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SHAP Feature Explainability Visualizer -->
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                    <i data-lucide="git-commit" class="w-4 h-4 text-brand-400"></i>
+                    SHAP Factor Importance Attribution (Top Contributors)
+                  </h4>
+                  <span class="text-[10px] text-slate-400 font-mono">Base Value: 0.18</span>
+                </div>
+
+                <div class="space-y-2 text-xs" id="shapFeatureList">
+                  <!-- Generated dynamically based on sliders -->
+                </div>
+              </div>
+
+              <!-- AI Clinical Recommendation Action Box -->
+              <div class="mt-5 p-4 rounded-xl bg-gradient-to-r from-slate-900 via-brand-950/20 to-slate-900 border border-brand-500/30 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-brand-300 flex items-center gap-1.5">
+                    <i data-lucide="lightbulb" class="w-4 h-4 text-brand-400"></i> AI Clinical Recommendation
+                  </span>
+                  <span class="text-[10px] bg-brand-500/20 text-brand-300 px-2 py-0.5 rounded font-mono">ICD-10: E11.9, I10</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed" id="aiActionNote">
+                  Recommended order: Serum HbA1c, Microalbuminuria screening, and initiation of Metformin 500mg ER with diet counseling. Schedule 4-week blood pressure follow-up.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-2">
+                  <button onclick="orderSuggestedRx()" class="px-2.5 py-1.5 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-[11px] rounded-lg transition-all flex items-center gap-1">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> One-Click Prescribe Protocol
+                  </button>
+                  <button onclick="orderSuggestedLab()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-medium text-[11px] rounded-lg border border-slate-700 transition-all flex items-center gap-1">
+                    <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i> Order Diagnostic Panel
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PATIENT 360 & EMR -->
+      <section id="tab-emr" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Patient Electronic Medical Records (EMR)</h1>
+            <p class="text-xs text-slate-400">Complete longitudinal health record, encounter notes, and digital documentation.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openNewPatientModal()" class="px-3 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 text-xs font-bold rounded-xl flex items-center gap-1.5 shadow glow-cyan">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> New Patient Registration
+            </button>
+          </div>
+        </div>
+
+        <!-- Patient Header Banner -->
+        <div class="glass-panel p-5 rounded-2xl border border-slate-800">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <img src="Methun Professional Phonto.jpeg" alt="Md Methun Hossain" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-brand-500/50">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="text-lg font-bold text-white">Md Methun Hossain</h2>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700">MRN-8842-US</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">Hypertensive / Pre-diabetic</span>
+                </div>
+                <div class="flex items-center gap-4 text-xs text-slate-400 mt-1 flex-wrap font-mono">
+                  <span>DOB: 14-May-1970 (54 yo)</span>
+                  <span>Sex: Male</span>
+                  <span>Blood: O+</span>
+                  <span>Primary: Dr. Mahin Hossain</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="text-right pr-4 border-r border-slate-800">
+                <span class="text-[10px] text-slate-400 uppercase font-bold block">Insurance Provider</span>
+                <span class="text-xs font-semibold text-slate-200">Aetna Choice POS II (Gold)</span>
+                <span class="text-[10px] text-brand-400 font-mono block">Policy: #AET-992014-9</span>
+              </div>
+              <button onclick="downloadEMRPdf()" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-xs text-slate-200 font-semibold rounded-xl border border-slate-800 flex items-center gap-1.5">
+                <i data-lucide="file-down" class="w-4 h-4 text-brand-400"></i> Export Full EMR
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMR Tabs & Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Clinical Encounter Notes & Diagnosis -->
+          <div class="lg:col-span-8 space-y-5">
+            <!-- New Note Editor -->
+            <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                  <i data-lucide="file-edit" class="w-4 h-4 text-brand-400"></i> SOAP Clinical Encounter Note
+                </h3>
+                <span class="text-[10px] text-slate-400 font-mono">Encounter Date: Today, 10:15 AM</span>
+              </div>
+              <textarea id="emrNewNote" rows="3" placeholder="S (Subjective): Patient reports mild fatigue... O (Objective): BP 142/90... A (Assessment): Essential HTN... P (Plan): Order labs & Rx..." class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500"></textarea>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400">ICD-10 Quick Tag:</span>
+                  <button onclick="insertIcd('I10 - Essential Primary Hypertension')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-brand-300">I10 (HTN)</button>
+                  <button onclick="insertIcd('E11.9 - Type 2 Diabetes Mellitus')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-brand-300">E11.9 (T2DM)</button>
+                </div>
+                <button onclick="saveEmrNote()" class="px-3 py-1.5 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-1 shadow">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Encounter
+                </button>
+              </div>
+            </div>
+
+            <!-- Historical Encounters Timeline -->
+            <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+              <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-brand-400"></i> Longitudinal Encounter Timeline
+              </h3>
+              
+              <div class="space-y-4 relative before:absolute before:inset-0 before:left-3 before:w-0.5 before:bg-slate-800" id="emrHistoryTimeline">
+                <!-- Encounter 1 -->
+                <div class="relative pl-8 space-y-1">
+                  <div class="absolute left-1.5 top-1.5 w-3.5 h-3.5 rounded-full bg-brand-500 ring-4 ring-slate-950"></div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-white">Cardiology Follow-up & CDSS Recalibration</span>
+                    <span class="text-[10px] font-mono text-slate-400">24-Oct-2024 · Dr. Elena Rostova</span>
+                  </div>
+                  <p class="text-xs text-slate-300">AI flagged rising insulin resistance risk. Adjusted Lisinopril to 20mg daily. Encouraged 150min/week aerobic exercise.</p>
+                </div>
+
+                <!-- Encounter 2 -->
+                <div class="relative pl-8 space-y-1">
+                  <div class="absolute left-1.5 top-1.5 w-3.5 h-3.5 rounded-full bg-slate-700 ring-4 ring-slate-950"></div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-300">Comprehensive Metabolic Panel Review</span>
+                    <span class="text-[10px] font-mono text-slate-400">12-Aug-2024 · Dr. Sarah Jenkins</span>
+                  </div>
+                  <p class="text-xs text-slate-400">Fasting glucose was 138 mg/dL. Triglycerides slightly elevated at 195. Scheduled nutritional consult.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Patient Vitals & Allergies -->
+          <div class="lg:col-span-4 space-y-5">
+            <!-- Allergies & Alerts -->
+            <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
+              <h3 class="text-xs font-bold text-rose-400 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i> Critical Allergies & Contraindications
+              </h3>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-300 border border-rose-500/30 text-xs font-medium">Penicillin (Severe Rash)</span>
+                <span class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-300 border border-rose-500/30 text-xs font-medium">Sulfa Drugs (Anaphylaxis)</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs">NSAIDs (Mild Gastric)</span>
+              </div>
+            </div>
+
+            <!-- Vitals Chart Overview -->
+            <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-white uppercase tracking-wider">Vitals Trend (6 Months)</h3>
+                <span class="text-[10px] text-brand-400 font-mono">Systolic BP vs Glucose</span>
+              </div>
+              <div class="h-44 w-full">
+                <canvas id="vitalsTrendChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SMART APPOINTMENT SYSTEM -->
+      <section id="tab-appointments" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Smart Appointment & Triage Engine</h1>
+            <p class="text-xs text-slate-400">ML-driven specialist recommendation and dynamic slot optimization.</p>
+          </div>
+          <button onclick="openBookingModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-2 shadow glow-cyan">
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i> Schedule Appointment
+          </button>
+        </div>
+
+        <!-- AI Symptom Specialist Matcher Banner -->
+        <div class="glass-panel p-5 rounded-2xl border border-brand-500/30 bg-gradient-to-r from-slate-900 via-brand-950/30 to-slate-900 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-brand-400"></i>
+              <span class="text-xs font-bold text-white">AI Symptom-to-Specialist Recommendation Engine</span>
+            </div>
+            <span class="text-[10px] font-mono text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded">NLP Triage Active</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input 
+              type="text" 
+              id="symptomTriageInput" 
+              placeholder="Enter patient symptoms (e.g. 'sharp chest pain with left arm numbness after climbing stairs')..." 
+              class="flex-1 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500"
+            />
+            <button onclick="runSmartDoctorRecommendation()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shrink-0">
+              <i data-lucide="bot" class="w-3.5 h-3.5"></i> Find Best Specialist
+            </button>
+          </div>
+          <div id="aiRecommendationResult" class="hidden p-3 rounded-xl bg-brand-500/10 border border-brand-500/20 text-xs text-brand-200">
+            <!-- Recommendation Output -->
+          </div>
+        </div>
+
+        <!-- Appointments List & Doctor Schedule Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Scheduled Queue -->
+          <div class="lg:col-span-8 glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white uppercase tracking-wider">Upcoming Scheduled Encounters</h3>
+              <div class="flex gap-2">
+                <button class="px-2 py-1 bg-brand-500/20 text-brand-300 text-[11px] font-semibold rounded-lg">Today</button>
+                <button class="px-2 py-1 bg-slate-900 text-slate-400 hover:text-white text-[11px] rounded-lg">This Week</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400 text-[11px]">
+                    <th class="pb-2 font-medium">Time / Slot</th>
+                    <th class="pb-2 font-medium">Patient</th>
+                    <th class="pb-2 font-medium">Doctor / Dept</th>
+                    <th class="pb-2 font-medium">Reason / Triage</th>
+                    <th class="pb-2 font-medium">Status</th>
+                    <th class="pb-2 font-medium text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 font-sans" id="appointmentTableBody">
+                  <tr>
+                    <td class="py-3 font-mono text-brand-400 font-semibold">10:30 AM</td>
+                    <td class="py-3">
+                      <div class="font-bold text-white">Marcus Vance</div>
+                      <div class="text-[10px] text-slate-400 font-mono">MRN-8842</div>
+                    </td>
+                    <td class="py-3">
+                      <div class="text-slate-200">Dr.  Mahin Hossain</div>
+                      <div class="text-[10px] text-brand-400">Cardiology</div>
+                    </td>
+                    <td class="py-3 text-slate-300">HTN & Diabetes Follow-up</td>
+                    <td class="py-3">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Confirmed</span>
+                    </td>
+                    <td class="py-3 text-right">
+                      <button onclick="switchTab('cdss')" class="px-2 py-1 bg-slate-800 hover:bg-brand-500 hover:text-slate-950 text-slate-200 text-[10px] font-semibold rounded transition-all">Start CDSS</button>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="py-3 font-mono text-brand-400 font-semibold">11:15 AM</td>
+                    <td class="py-3">
+                      <div class="font-bold text-white">Shakib</div>
+                      <div class="text-[10px] text-slate-400 font-mono">MRN-9120</div>
+                    </td>
+                    <td class="py-3">
+                      <div class="text-slate-200">Dr. sweety Hossain</div>
+                      <div class="text-[10px] text-brand-400">Endocrinology</div>
+                    </td>
+                    <td class="py-3 text-slate-300">Thyroid nodule follow-up</td>
+                    <td class="py-3">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30">In-Lobby</span>
+                    </td>
+                    <td class="py-3 text-right">
+                      <button class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] rounded">Check In</button>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="py-3 font-mono text-brand-400 font-semibold">02:00 PM</td>
+                    <td class="py-3">
+                      <div class="font-bold text-white">polash</div>
+                      <div class="text-[10px] text-slate-400 font-mono">MRN-4103</div>
+                    </td>
+                    <td class="py-3">
+                      <div class="text-slate-200">Dr. imon ahamad</div>
+                      <div class="text-[10px] text-brand-400">Nephrology</div>
+                    </td>
+                    <td class="py-3 text-slate-300">eGFR evaluation</td>
+                    <td class="py-3">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30">Pending</span>
+                    </td>
+                    <td class="py-3 text-right">
+                      <button class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] rounded">Notify</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Doctor On-Duty Roster -->
+          <div class="lg:col-span-4 glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+            <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center justify-between">
+              <span>On-Duty Specialists</span>
+              <span class="text-emerald-400 text-[10px] font-mono">4 Active</span>
+            </h3>
+            <div class="space-y-3">
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+                  <div>
+                    <div class="text-xs font-semibold text-white">Dr. mahin Hossain</div>
+                    <div class="text-[10px] text-slate-400">Cardiology · 3 Slots Open</div>
+                  </div>
+                </div>
+                <button onclick="quickBookDoc('Dr. Elena Rostova')" class="px-2 py-1 bg-brand-500/10 hover:bg-brand-500 hover:text-slate-950 text-brand-400 text-[10px] font-semibold rounded">Book</button>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+                  <div>
+                    <div class="text-xs font-semibold text-white">Dr. sweety Hossain</div>
+                    <div class="text-[10px] text-slate-400">Nephrology · 1 Slot Open</div>
+                  </div>
+                </div>
+                <button onclick="quickBookDoc('Dr. David Chen')" class="px-2 py-1 bg-brand-500/10 hover:bg-brand-500 hover:text-slate-950 text-brand-400 text-[10px] font-semibold rounded">Book</button>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-2.5 h-2.5 rounded-full bg-amber-500"></div>
+                  <div>
+                    <div class="text-xs font-semibold text-white">Dr. imon ahamad</div>
+                    <div class="text-[10px] text-slate-400">Endocrinology · In Surgery</div>
+                  </div>
+                </div>
+                <button class="px-2 py-1 bg-slate-800 text-slate-500 text-[10px] rounded cursor-not-allowed">Full</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PRESCRIPTION & PHARMACY -->
+      <section id="tab-prescriptions" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Digital Prescription (e-Rx) Studio</h1>
+            <p class="text-xs text-slate-400">Integrated drug-drug interaction validation & digital signature generator.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="printPrescriptionDoc()" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-semibold rounded-xl border border-slate-800 flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4 text-brand-400"></i> Print Rx
+            </button>
+            <button onclick="signAndSendRx()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-2 shadow glow-cyan">
+              <i data-lucide="send" class="w-4 h-4"></i> Sign & Dispatch to Pharmacy
+            </button>
+          </div>
+        </div>
+
+        <!-- Drug Interaction Safety Alert -->
+        <div id="rxSafetyAlert" class="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+            <span class="text-xs text-emerald-300 font-medium">Zero Drug-Drug Interaction Warnings detected with current active medications.</span>
+          </div>
+          <span class="text-[10px] font-mono text-emerald-400">RxNorm Checked</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Prescription Generator Form -->
+          <div class="lg:col-span-7 glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+            <h3 class="text-xs font-bold text-white uppercase tracking-wider">Add Medication to Regimen</h3>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Medication Name</label>
+                <select id="rxDrugSelect" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                  <option value="Metformin Hydrochloride 500mg ER">Metformin Hydrochloride 500mg ER</option>
+                  <option value="Lisinopril 20mg Oral Tab">Lisinopril 20mg Oral Tab</option>
+                  <option value="Atorvastatin 40mg Tab">Atorvastatin 40mg Tab</option>
+                  <option value="Amlodipine Besylate 5mg Tab">Amlodipine Besylate 5mg Tab</option>
+                  <option value="Empagliflozin (Jardiance) 10mg">Empagliflozin 10mg</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Dosage Frequency</label>
+                <select id="rxFreqSelect" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                  <option value="Once Daily (QD) with breakfast">Once Daily (QD) with breakfast</option>
+                  <option value="Twice Daily (BID) with meals">Twice Daily (BID) with meals</option>
+                  <option value="Every 12 hours (Q12H)">Every 12 hours (Q12H)</option>
+                  <option value="As needed for pain (PRN)">As needed for pain (PRN)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Quantity / Duration</label>
+                <input type="text" id="rxDurationInput" value="60 Tablets (30 days)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+              </div>
+
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">Refills Authorized</label>
+                <input type="number" id="rxRefillsInput" value="3" min="0" max="12" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Clinical Instructions & Warnings</label>
+              <input type="text" id="rxNotesInput" value="Take with full glass of water. Monitor fasting glucose weekly." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+            </div>
+
+            <button onclick="addRxItem()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-brand-400 border border-slate-700 font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add to Active Prescription
+            </button>
+          </div>
+
+          <!-- Right: Official Digital Prescription Printable Preview Card -->
+          <div class="lg:col-span-5">
+            <div id="printArea" class="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4 bg-slate-900 text-slate-200">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                  <h4 class="font-bold text-white text-sm">AEGISPULSE MEDICAL CLINIC</h4>
+                  <p class="text-[10px] text-slate-400 font-mono">DEA: #BR9941029 · NPI: 1982847190</p>
+                </div>
+                <div class="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/30 flex items-center justify-center font-bold font-mono text-brand-400 text-xs">Rx</div>
+              </div>
+
+              <div class="text-xs space-y-1 font-mono text-slate-300">
+                <div><strong class="text-white">Patient:</strong> Marcus Vance (MRN-8842)</div>
+                <div><strong class="text-white">Date:</strong> 28-Oct-2024 · <strong>Age:</strong> 54</div>
+              </div>
+
+              <div class="space-y-2.5 pt-2 border-t border-slate-800" id="currentRxItems">
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800">
+                  <div class="flex justify-between font-bold text-white text-xs">
+                    <span>1. Metformin HCl 500mg ER</span>
+                    <span class="text-brand-400 font-mono">#60 Tabs</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Sig: 1 Tab PO BID with breakfast & dinner. Refills: 3</div>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800">
+                  <div class="flex justify-between font-bold text-white text-xs">
+                    <span>2. Lisinopril 20mg Oral Tab</span>
+                    <span class="text-brand-400 font-mono">#30 Tabs</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Sig: 1 Tab PO QD in morning. Refills: 5</div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+                <div>
+                  <div class="text-[9px] text-slate-400 uppercase">Cryptographic Signature</div>
+                  <div class="font-mono text-[10px] text-brand-400 font-bold">SHA256: e89f...b42c [VALID]</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-semibold text-white">Dr. Elena Rostova, MD</div>
+                  <div class="text-[9px] text-slate-400">Chief of Cardiology</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: LAB DIAGNOSTICS -->
+      <section id="tab-lab" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Laboratory Information System (LIS)</h1>
+            <p class="text-xs text-slate-400">Pathology orders, automated biomarker ranges, and digital report uploads.</p>
+          </div>
+          <button onclick="openNewLabOrderModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-2 shadow glow-cyan">
+            <i data-lucide="test-tube-2" class="w-4 h-4"></i> New Diagnostic Order
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-12 glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white uppercase tracking-wider">Active Pathology & Diagnostic Results</h3>
+              <span class="text-xs font-mono text-brand-400">Total Analyzed: 14 Orders</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400 text-[11px]">
+                    <th class="pb-2">Test Order ID</th>
+                    <th class="pb-2">Patient</th>
+                    <th class="pb-2">Test Panel</th>
+                    <th class="pb-2">Measured Value</th>
+                    <th class="pb-2">Reference Range</th>
+                    <th class="pb-2">Biomarker Flag</th>
+                    <th class="pb-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 font-mono" id="labTableBody">
+                  <tr>
+                    <td class="py-3 text-brand-400 font-bold">#LAB-9921</td>
+                    <td class="py-3 font-sans font-medium text-white">Marcus Vance</td>
+                    <td class="py-3 font-sans text-slate-200">Hemoglobin A1c (HbA1c)</td>
+                    <td class="py-3 text-rose-400 font-bold">7.8 %</td>
+                    <td class="py-3 text-slate-400">4.0 - 5.6 %</td>
+                    <td class="py-3 font-sans">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">CRITICAL HIGH</span>
+                    </td>
+                    <td class="py-3 text-right font-sans">
+                      <button onclick="viewLabDetail('HbA1c', '7.8%')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] rounded">View</button>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="py-3 text-brand-400 font-bold">#LAB-9920</td>
+                    <td class="py-3 font-sans font-medium text-white">Marcus Vance</td>
+                    <td class="py-3 font-sans text-slate-200">Serum Creatinine</td>
+                    <td class="py-3 text-amber-400 font-bold">1.45 mg/dL</td>
+                    <td class="py-3 text-slate-400">0.70 - 1.30 mg/dL</td>
+                    <td class="py-3 font-sans">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">ELEVATED</span>
+                    </td>
+                    <td class="py-3 text-right font-sans">
+                      <button onclick="viewLabDetail('Serum Creatinine', '1.45 mg/dL')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] rounded">View</button>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="py-3 text-brand-400 font-bold">#LAB-9918</td>
+                    <td class="py-3 font-sans font-medium text-white">Marcus Vance</td>
+                    <td class="py-3 font-sans text-slate-200">eGFR (CKD-EPI)</td>
+                    <td class="py-3 text-emerald-400 font-bold">62 mL/min/1.73m²</td>
+                    <td class="py-3 text-slate-400">> 60 mL/min</td>
+                    <td class="py-3 font-sans">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">NORMAL</span>
+                    </td>
+                    <td class="py-3 text-right font-sans">
+                      <button onclick="viewLabDetail('eGFR', '62 mL/min')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] rounded">View</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PHARMACY & INVENTORY -->
+      <section id="tab-pharmacy" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Pharmacy & Medicine Stock Inventory</h1>
+            <p class="text-xs text-slate-400">Automated reordering thresholds, batch tracking & expiry monitors.</p>
+          </div>
+          <button onclick="openAddDrugModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-2 shadow glow-cyan">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Restock / Add Medication
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-12 glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white uppercase tracking-wider">Hospital Central Pharmacy Stock</h3>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-accent-rose font-medium flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-accent-rose"></span> 2 Critical Low
+                </span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400 text-[11px]">
+                    <th class="pb-2">SKU / NDC</th>
+                    <th class="pb-2">Medication Name</th>
+                    <th class="pb-2">Category</th>
+                    <th class="pb-2">In Stock</th>
+                    <th class="pb-2">Min Threshold</th>
+                    <th class="pb-2">Expiry Date</th>
+                    <th class="pb-2 text-right">Quick Restock</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 font-sans" id="pharmacyTableBody">
+                  <tr>
+                    <td class="py-3 font-mono text-brand-400">#NDC-0093-7214</td>
+                    <td class="py-3 font-bold text-white">Metformin 500mg ER</td>
+                    <td class="py-3 text-slate-400">Antidiabetic</td>
+                    <td class="py-3 font-mono text-white font-semibold">1,240 Tabs</td>
+                    <td class="py-3 font-mono text-slate-400">500 Tabs</td>
+                    <td class="py-3 font-mono text-emerald-400">12/2026</td>
+                    <td class="py-3 text-right">
+                      <button onclick="quickRestock('Metformin')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-brand-400 text-[10px] rounded font-semibold">+ Order 500</button>
+                    </td>
+                  </tr>
+
+                  <tr class="bg-rose-500/5">
+                    <td class="py-3 font-mono text-brand-400">#NDC-0074-3799</td>
+                    <td class="py-3 font-bold text-rose-300">Insulin Glargine (Lantus)</td>
+                    <td class="py-3 text-slate-400">Endocrine / Biologic</td>
+                    <td class="py-3 font-mono text-rose-400 font-bold">14 Vials</td>
+                    <td class="py-3 font-mono text-slate-400">50 Vials</td>
+                    <td class="py-3 font-mono text-amber-400">03/2025</td>
+                    <td class="py-3 text-right">
+                      <button onclick="quickRestock('Insulin Glargine')" class="px-2.5 py-1 bg-rose-500 text-slate-950 text-[10px] rounded font-bold hover:bg-rose-400">Urgent Reorder</button>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td class="py-3 font-mono text-brand-400">#NDC-0378-0018</td>
+                    <td class="py-3 font-bold text-white">Lisinopril 20mg</td>
+                    <td class="py-3 text-slate-400">Cardiovascular</td>
+                    <td class="py-3 font-mono text-white font-semibold">890 Tabs</td>
+                    <td class="py-3 font-mono text-slate-400">400 Tabs</td>
+                    <td class="py-3 font-mono text-emerald-400">09/2026</td>
+                    <td class="py-3 text-right">
+                      <button onclick="quickRestock('Lisinopril')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-brand-400 text-[10px] rounded font-semibold">+ Order 500</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: BILLING & FINANCIALS -->
+      <section id="tab-billing" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Billing, Invoicing & Insurance Claims</h1>
+            <p class="text-xs text-slate-400">EDI claims processing, itemized invoicing, copay calculation & revenue tracking.</p>
+          </div>
+          <button onclick="openNewInvoiceModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs rounded-xl flex items-center gap-2 shadow glow-cyan">
+            <i data-lucide="receipt" class="w-4 h-4"></i> Generate New Invoice
+          </button>
+        </div>
+
+        <!-- Financial KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-panel p-4 rounded-2xl border border-slate-800">
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Gross Monthly Invoiced</span>
+            <div class="text-xl font-bold font-mono text-white mt-1">$482,900.00</div>
+            <span class="text-[10px] text-emerald-400 font-semibold">+12.4% vs last month</span>
+          </div>
+
+          <div class="glass-panel p-4 rounded-2xl border border-slate-800">
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Insurance Adjudicated</span>
+            <div class="text-xl font-bold font-mono text-brand-400 mt-1">$394,120.00</div>
+            <span class="text-[10px] text-slate-400">81.6% Adjudication Rate</span>
+          </div>
+
+          <div class="glass-panel p-4 rounded-2xl border border-slate-800">
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Outstanding Patient Copay</span>
+            <div class="text-xl font-bold font-mono text-amber-400 mt-1">$28,450.00</div>
+            <span class="text-[10px] text-amber-400">14 Overdue Invoices</span>
+          </div>
+
+          <div class="glass-panel p-4 rounded-2xl border border-slate-800">
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Claim Denial Rate</span>
+            <div class="text-xl font-bold font-mono text-emerald-400 mt-1">1.8%</div>
+            <span class="text-[10px] text-slate-400 font-mono">Industry Avg: 4.5%</span>
+          </div>
+        </div>
+
+        <!-- Invoices List -->
+        <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+          <h3 class="text-xs font-bold text-white uppercase tracking-wider">Recent Patient Statements & Claims</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 text-[11px]">
+                  <th class="pb-2">Invoice #</th>
+                  <th class="pb-2">Patient</th>
+                  <th class="pb-2">Services Rendered</th>
+                  <th class="pb-2">Total Amount</th>
+                  <th class="pb-2">Insurance Covered</th>
+                  <th class="pb-2">Patient Due</th>
+                  <th class="pb-2">Status</th>
+                  <th class="pb-2 text-right">PDF Invoice</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60 font-mono">
+                <tr>
+                  <td class="py-3 text-brand-400 font-bold">#INV-2024-884</td>
+                  <td class="py-3 font-sans font-medium text-white">Marcus Vance</td>
+                  <td class="py-3 font-sans text-slate-300">Cardiology Consult + HbA1c Lab</td>
+                  <td class="py-3 text-white">$450.00</td>
+                  <td class="py-3 text-emerald-400">$390.00 (Aetna)</td>
+                  <td class="py-3 text-amber-300 font-bold">$60.00</td>
+                  <td class="py-3 font-sans">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">PAID</span>
+                  </td>
+                  <td class="py-3 text-right font-sans">
+                    <button onclick="downloadInvoicePdf('#INV-2024-884', 'Marcus Vance', '$60.00')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] rounded">Download</button>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="py-3 text-brand-400 font-bold">#INV-2024-883</td>
+                  <td class="py-3 font-sans font-medium text-white">Sarah Jenkins</td>
+                  <td class="py-3 font-sans text-slate-300">Thyroid Ultrasound Panel</td>
+                  <td class="py-3 text-white">$620.00</td>
+                  <td class="py-3 text-emerald-400">$520.00 (BCBS)</td>
+                  <td class="py-3 text-amber-300 font-bold">$100.00</td>
+                  <td class="py-3 font-sans">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">PENDING COPAY</span>
+                  </td>
+                  <td class="py-3 text-right font-sans">
+                    <button onclick="downloadInvoicePdf('#INV-2024-883', 'Sarah Jenkins', '$100.00')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] rounded">Download</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: ANALYTICS & HOSPITAL COMMAND CENTER -->
+      <section id="tab-analytics" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Hospital Operations & AI Analytics Center</h1>
+            <p class="text-xs text-slate-400">Real-time hospital capacity, AI diagnostic throughput, and readmission risk metrics.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400 font-mono">Telemetry: Live</span>
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></div>
+          </div>
+        </div>
+
+        <!-- 4 Metrics Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-panel p-4 rounded-2xl border border-slate-800">
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Bed Occupancy Rate</span>
+            <div class="text-2xl font-black font-mono text-white mt-1">87.4%</div>
+            <span class="text-[10px] text-amber-400">218 of 250 Beds Active</span>
+          </div>
+
+          <div class="glass-panel p-4 rounded-2xl border border-slate-800">
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Avg Length of Stay (ALOS)</span>
+            <div class="text-2xl font-black font-mono text-brand-400 mt-1">3.2 Days</div>
+            <span class="text-[10px] text-emerald-400 font-semibold">-0.4 days (AI discharge optimization)</span>
+          </div>
+
+          <div class="glass-panel p-4 rounded-2xl border border-slate-800">
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">AI Predictions Executed</span>
+            <div class="text-2xl font-black font-mono text-accent-indigo mt-1">12,480</div>
+            <span class="text-[10px] text-slate-400">99.4% Uptime this month</span>
+          </div>
+
+          <div class="glass-panel p-4 rounded-2xl border border-slate-800">
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">30-Day Readmission Risk</span>
+            <div class="text-2xl font-black font-mono text-emerald-400 mt-1">4.1%</div>
+            <span class="text-[10px] text-emerald-400 font-semibold">48% below state benchmark</span>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white uppercase tracking-wider">Weekly Inpatient Admissions & Discharges</h3>
+              <span class="text-[10px] font-mono text-slate-400">Dynamic Real-time</span>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="admissionsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white uppercase tracking-wider">AI CDSS Disease Distribution</h3>
+              <span class="text-[10px] font-mono text-brand-400">PIMA / Framingham</span>
+            </div>
+            <div class="h-64 w-full flex items-center justify-center">
+              <canvas id="diseaseDonutChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: AUDIT LOGS & RBAC -->
+      <section id="tab-audit" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Security, Audit Trails & RBAC Governance</h1>
+            <p class="text-xs text-slate-400">HIPAA/GDPR compliant immutable audit ledger with object-level permissions.</p>
+          </div>
+          <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-mono">
+            SHA-256 Ledger Locked
+          </span>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-white uppercase tracking-wider">Cryptographic System Access Logs</h3>
+            <span class="text-[10px] font-mono text-slate-400">Showing Last 50 Events</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 text-[11px]">
+                  <th class="pb-2">Timestamp (UTC)</th>
+                  <th class="pb-2">Actor</th>
+                  <th class="pb-2">Role</th>
+                  <th class="pb-2">Action / Endpoint</th>
+                  <th class="pb-2">Target Object</th>
+                  <th class="pb-2">IP & Hash</th>
+                  <th class="pb-2 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60" id="auditLogsBody">
+                <!-- Dynamically filled with realistic logs -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: REST & FASTAPI DOCS (SWAGGER SIMULATION) -->
+  <div id="apiDocModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-3xl w-full p-6 border border-slate-800 max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs font-bold font-mono">FastAPI / DRF OpenAPI 3.1</div>
+          <h3 class="text-sm font-bold text-white">AegisPulse Healthcare API Specification</h3>
+        </div>
+        <button onclick="closeApiDocModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-3 font-mono text-xs">
+        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-blue-500 text-slate-950 font-bold text-[10px]">POST</span>
+            <span class="text-white font-semibold">/api/v1/ai/predict/diabetes</span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-sans mt-1">Computes XGBoost risk probabilities and generates SHAP feature contributions for diabetes risk profile.</p>
+        </div>
+
+        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]">GET</span>
+            <span class="text-white font-semibold">/api/v1/patients/{patient_id}/emr</span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-sans mt-1">Retrieves FHIR-compatible digital health record and longitudinal history.</p>
+        </div>
+
+        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-purple-500 text-slate-950 font-bold text-[10px]">WS</span>
+            <span class="text-white font-semibold">/ws/notifications/live/</span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-sans mt-1">Real-time bi-directional telemetry broadcast through Django Channels & Redis pub/sub.</p>
+        </div>
+      </div>
+      <div class="text-right pt-2">
+        <button onclick="closeApiDocModal()" class="px-4 py-2 bg-brand-500 text-slate-950 font-bold text-xs rounded-xl">Close Spec</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: APPOINTMENT SCHEDULER -->
+  <div id="bookingModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-6 border border-slate-800 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i data-lucide="calendar" class="w-4 h-4 text-brand-400"></i> Smart Slot Reservation
+        </h3>
+        <button onclick="closeBookingModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Select Patient</label>
+          <select id="bookPatient" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white">
+            <option>Marcus Vance (MRN-8842)</option>
+            <option>Sarah Jenkins (MRN-9120)</option>
+            <option>Aisha Patel (MRN-4103)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Select Specialist</label>
+          <select id="bookDoctor" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white">
+            <option>Dr. Elena Rostova - Cardiology</option>
+            <option>Dr. David Chen - Nephrology</option>
+            <option>Dr. Sarah Jenkins - Endocrinology</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Date</label>
+            <input type="date" value="2024-11-04" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2 text-white font-mono">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Time Slot</label>
+            <select class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2 text-white font-mono">
+              <option>09:30 AM</option>
+              <option>11:00 AM</option>
+              <option>02:30 PM</option>
+              <option>04:15 PM</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3">
+        <button onclick="closeBookingModal()" class="px-3 py-2 bg-slate-900 text-slate-300 rounded-xl text-xs">Cancel</button>
+        <button onclick="confirmBooking()" class="px-4 py-2 bg-brand-500 text-slate-950 font-bold rounded-xl text-xs">Confirm & Lock Slot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION POPUP CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Application State
+    const state = {
+      role: 'doctor',
+      activeModel: 'diabetes',
+      inputs: {
+        glucose: 148,
+        bp: 142,
+        bmi: 31.4,
+        creatinine: 1.45,
+        age: 54,
+        cholesterol: 238,
+        familyHistory: true,
+        smoker: true
+      },
+      notifications: [
+        { id: 1, title: 'AI Risk Alert', text: 'Marcus Vance: High Diabetes Probability (78.4%) detected.', time: '2m ago', type: 'rose' },
+        { id: 2, title: 'Lab Order Ready', text: 'HbA1c test result completed by Lab Technician.', time: '12m ago', type: 'emerald' },
+        { id: 3, title: 'Inventory Warning', text: 'Insulin Glargine is below safe buffer stock (14 vials).', time: '1h ago', type: 'amber' }
+      ]
+    };
+
+    // DOM Ready Initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNotifications();
+      renderAuditLogs();
+      initCharts();
+      updateLiveInputs();
+      setupGlobalSearch();
+
+      // Mobile Menu Toggle
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const sidebar = document.getElementById('sidebar');
+      if (mobileBtn && sidebar) {
+        mobileBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('-translate-x-full');
+        });
+      }
+
+      // Notification Dropdown Toggle
+      document.getElementById('notifDropdownBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('notifMenu').classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', () => {
+        document.getElementById('notifMenu').classList.add('hidden');
+      });
+
+      // Role Selector Change
+      document.getElementById('roleSelector').addEventListener('change', (e) => {
+        handleRoleChange(e.target.value);
+      });
+    });
+
+    // Handle Role Switching
+    function handleRoleChange(newRole) {
+      state.role = newRole;
+      const roleTitle = document.getElementById('currentUserRoleTitle');
+      const userName = document.getElementById('currentUserName');
+
+      if (newRole === 'doctor') {
+        userName.textContent = 'Dr. Elena Rostova, MD';
+        roleTitle.textContent = 'Chief of Cardiology & CDSS';
+        switchTab('cdss');
+      } else if (newRole === 'admin') {
+        userName.textContent = 'Alex Rivera (Ops Dir)';
+        roleTitle.textContent = 'Hospital Administrator';
+        switchTab('analytics');
+      } else if (newRole === 'patient') {
+        userName.textContent = 'Marcus Vance (Patient)';
+        roleTitle.textContent = 'Portal Access · MRN-8842';
+        switchTab('emr');
+      } else if (newRole === 'receptionist') {
+        userName.textContent = 'Chloe Bennett';
+        roleTitle.textContent = 'Front Desk & Patient Registrar';
+        switchTab('appointments');
+      } else if (newRole === 'lab') {
+        userName.textContent = 'Vikram Malhotra';
+        roleTitle.textContent = 'Senior Pathology Tech';
+        switchTab('lab');
+      } else if (newRole === 'pharmacist') {
+        userName.textContent = 'Liam O’Connor, PharmD';
+        roleTitle.textContent = 'Chief Pharmacist';
+        switchTab('pharmacy');
+      }
+      showToast(`Switched workspace view to: ${newRole.toUpperCase()}`, 'info');
+    }
+
+    // Switch Navigation Tabs
+    function switchTab(tabId) {
+      // Hide all tabs
+      const tabs = ['cdss', 'emr', 'appointments', 'prescriptions', 'lab', 'pharmacy', 'billing', 'analytics', 'audit'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      // Show targeted tab
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update Nav Buttons Style
+      document.querySelectorAll('#navModules button, #sidebar nav button').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-brand-400 bg-brand-500/10 border border-brand-500/30 transition-all';
+        } else if (btn.dataset.tab) {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 transition-all';
+        }
+      });
+
+      // Resize chart if showing charts
+      if (tabId === 'analytics' && window.admChart) {
+        window.admChart.resize();
+        window.diseaseChart.resize();
+      }
+      if (tabId === 'emr' && window.vitalsChart) {
+        window.vitalsChart.resize();
+      }
+
+      // Close mobile sidebar after navigation
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+        sidebar.classList.add('-translate-x-full');
+      }
+
+      lucide.createIcons();
+    }
+
+    // AI CDSS Live Calculations (Mathematical Model Emulation)
+    function updateLiveInputs() {
+      // Gather inputs
+      state.inputs.glucose = parseFloat(document.getElementById('input-glucose').value);
+      state.inputs.bp = parseFloat(document.getElementById('input-bp').value);
+      state.inputs.bmi = parseFloat(document.getElementById('input-bmi').value);
+      state.inputs.creatinine = parseFloat(document.getElementById('input-creatinine').value);
+      state.inputs.age = parseFloat(document.getElementById('input-age').value);
+      state.inputs.cholesterol = parseFloat(document.getElementById('input-cholesterol').value);
+      state.inputs.familyHistory = document.getElementById('input-fam-hist').checked;
+      state.inputs.smoker = document.getElementById('input-smoker').checked;
+
+      // Update input labels
+      document.getElementById('val-glucose').textContent = `${state.inputs.glucose} mg/dL`;
+      document.getElementById('val-bp').textContent = `${state.inputs.bp} mmHg`;
+      document.getElementById('val-bmi').textContent = `${state.inputs.bmi} kg/m²`;
+      document.getElementById('val-creatinine').textContent = `${state.inputs.creatinine} mg/dL`;
+
+      // 1. Diabetes Risk Score Formula (PIMA Logit Approximation)
+      let diabLogit = -6.5 + (state.inputs.glucose * 0.038) + (state.inputs.bmi * 0.08) + (state.inputs.age * 0.02) + (state.inputs.familyHistory ? 0.7 : 0);
+      let pDiabetes = 1 / (1 + Math.exp(-diabLogit));
+      pDiabetes = Math.min(Math.max(pDiabetes, 0.05), 0.98);
+
+      // 2. Cardiovascular Risk Score (Framingham-like)
+      let cardioLogit = -7.0 + (state.inputs.bp * 0.035) + (state.inputs.cholesterol * 0.012) + (state.inputs.smoker ? 0.9 : 0) + (state.inputs.age * 0.03);
+      let pCardio = 1 / (1 + Math.exp(-cardioLogit));
+      pCardio = Math.min(Math.max(pCardio, 0.03), 0.97);
+
+      // 3. Hypertension Risk
+      let hyperLogit = -5.8 + (state.inputs.bp * 0.045) + (state.inputs.bmi * 0.04) + (state.inputs.age * 0.015);
+      let pHyper = 1 / (1 + Math.exp(-hyperLogit));
+
+      // 4. CKD Risk (eGFR Creatinine logic)
+      let ckdLogit = -4.5 + (state.inputs.creatinine * 2.1) + (state.inputs.glucose > 140 ? 0.8 : 0);
+      let pCkd = 1 / (1 + Math.exp(-ckdLogit));
+
+      // Update Mini Matrix
+      updateMiniBar('diabetes', pDiabetes);
+      updateMiniBar('heart', pCardio);
+      updateMiniBar('hyper', pHyper);
+      updateMiniBar('ckd', pCkd);
+
+      // Active Model Primary Card Update
+      let currentScore = pDiabetes;
+      let modelTitle = 'Type-2 Diabetes Prediction (PIMA ML)';
+      let actionRec = 'Recommended: Order Serum HbA1c, Microalbuminuria screening, and initiation of Metformin 500mg ER with diet counseling.';
+
+      if (state.activeModel === 'heart') {
+        currentScore = pCardio;
+        modelTitle = 'Cardiovascular ASCVD 10-Yr Risk Assessment';
+        actionRec = 'Recommended: Statin therapy (Atorvastatin 40mg), 12-lead ECG, and lifestyle modifications to target LDL < 70 mg/dL.';
+      } else if (state.activeModel === 'hypertension') {
+        currentScore = pHyper;
+        modelTitle = 'Hypertension Risk & Arterial Stiffness';
+        actionRec = 'Recommended: Up-titrate Lisinopril to 20mg daily. Prescribe home ambulatory BP cuff monitoring twice daily.';
+      } else if (state.activeModel === 'kidney') {
+        currentScore = pCkd;
+        modelTitle = 'Chronic Kidney Disease (CKD) Progression';
+        actionRec = 'Recommended: Monitor eGFR every 90 days. Avoid NSAIDs. Maintain strict blood pressure control (<130/80).';
+      }
+
+      document.getElementById('currentModelLabel').textContent = modelTitle;
+      const pct = (currentScore * 100).toFixed(1);
+      document.getElementById('riskPercentText').textContent = `${pct}%`;
+      document.getElementById('aiActionNote').textContent = actionRec;
+
+      // Risk Badge Color & Glow
+      const badge = document.getElementById('riskBadge');
+      if (currentScore >= 0.70) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-400 border border-rose-500/30 glow-rose';
+        badge.textContent = 'HIGH RISK';
+      } else if (currentScore >= 0.40) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-400 border border-amber-500/30';
+        badge.textContent = 'MODERATE RISK';
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        badge.textContent = 'LOW RISK';
+      }
+
+      // Render Dynamic SHAP Breakdown
+      renderShapFeatures(state.activeModel);
+    }
+
+    function updateMiniBar(id, prob) {
+      const pct = (prob * 100).toFixed(1);
+      const textEl = document.getElementById(`mini-${id}`);
+      const barEl = document.getElementById(`bar-${id}`);
+      if (!textEl || !barEl) return;
+
+      let riskCat = 'Low';
+      let colorClass = 'bg-emerald-500 text-emerald-400';
+      if (prob >= 0.70) {
+        riskCat = 'High';
+        colorClass = 'bg-rose-500 text-rose-400';
+      } else if (prob >= 0.40) {
+        riskCat = 'Med';
+        colorClass = 'bg-amber-400 text-amber-400';
+      }
+
+      textEl.textContent = `${pct}% (${riskCat})`;
+      textEl.className = `text-sm font-bold font-mono mt-0.5 ${colorClass.split(' ')[1]}`;
+      barEl.className = `h-full ${colorClass.split(' ')[0]}`;
+      barEl.style.width = `${pct}%`;
+    }
+
+    // Dynamic SHAP Feature Decomposition
+    function renderShapFeatures(modelType) {
+      const container = document.getElementById('shapFeatureList');
+      if (!container) return;
+
+      let features = [];
+      if (modelType === 'diabetes') {
+        features = [
+          { name: `Fasting Glucose (${state.inputs.glucose} mg/dL)`, shap: (state.inputs.glucose > 125 ? '+0.34' : '-0.12'), impact: 'high', positive: state.inputs.glucose > 125 },
+          { name: `BMI Metric (${state.inputs.bmi} kg/m²)`, shap: (state.inputs.bmi > 28 ? '+0.21' : '-0.08'), impact: 'med', positive: state.inputs.bmi > 28 },
+          { name: `Patient Age (${state.inputs.age} yrs)`, shap: '+0.11', impact: 'low', positive: true },
+          { name: `Family Genetic Predisposition`, shap: state.inputs.familyHistory ? '+0.16' : '-0.10', impact: 'med', positive: state.inputs.familyHistory }
+        ];
+      } else if (modelType === 'heart') {
+        features = [
+          { name: `Systolic BP (${state.inputs.bp} mmHg)`, shap: state.inputs.bp > 135 ? '+0.38' : '-0.14', impact: 'high', positive: state.inputs.bp > 135 },
+          { name: `Serum Cholesterol (${state.inputs.cholesterol} mg/dL)`, shap: state.inputs.cholesterol > 200 ? '+0.24' : '-0.09', impact: 'med', positive: state.inputs.cholesterol > 200 },
+          { name: `Active Smoking Status`, shap: state.inputs.smoker ? '+0.29' : '-0.15', impact: 'high', positive: state.inputs.smoker }
+        ];
+      } else {
+        features = [
+          { name: `Biomarker Primary Value`, shap: '+0.28', impact: 'high', positive: true },
+          { name: `Comorbidity Cross-factor`, shap: '+0.15', impact: 'med', positive: true },
+          { name: `Age Factor Baseline`, shap: '+0.09', impact: 'low', positive: true }
+        ];
+      }
+
+      container.innerHTML = features.map(f => `
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full ${f.positive ? 'bg-rose-500' : 'bg-emerald-400'}"></span>
+            <span class="text-slate-300 font-medium">${f.name}</span>
+          </div>
+          <div class="flex items-center gap-2 font-mono">
+            <span class="${f.positive ? 'text-rose-400' : 'text-emerald-400'} font-bold">${f.shap} SHAP</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectAiModel(modelKey) {
+      state.activeModel = modelKey;
+      ['diabetes', 'heart', 'hypertension', 'kidney'].forEach(m => {
+        const btn = document.getElementById(`mBtn-${m}`);
+        if (m === modelKey) {
+          btn.className = 'py-1.5 text-center rounded-lg bg-brand-500 text-slate-950 font-bold transition-all';
+        } else {
+          btn.className = 'py-1.5 text-center rounded-lg text-slate-400 hover:text-white transition-all';
+        }
+      });
+      updateLiveInputs();
+    }
+
+    function resetCdssForm() {
+      document.getElementById('input-glucose').value = 148;
+      document.getElementById('input-bp').value = 142;
+      document.getElementById('input-bmi').value = 31.4;
+      document.getElementById('input-creatinine').value = 1.45;
+      document.getElementById('input-age').value = 54;
+      document.getElementById('input-cholesterol').value = 238;
+      document.getElementById('input-fam-hist').checked = true;
+      document.getElementById('input-smoker').checked = true;
+      updateLiveInputs();
+      showToast('Biomarkers reset to baseline patient telemetry.', 'info');
+    }
+
+    function runAiPrediction() {
+      updateLiveInputs();
+      showToast('FastAPI XGBoost Pipeline executed in 12ms. Risk scores updated.', 'success');
+    }
+
+    // Interactive Clinical Actions
+    function orderSuggestedRx() {
+      switchTab('prescriptions');
+      showToast('Auto-populated Metformin 500mg ER into Prescription Studio.', 'success');
+    }
+
+    function orderSuggestedLab() {
+      switchTab('lab');
+      showToast('Order panel for HbA1c & Microalbuminuria queued in LIS.', 'success');
+    }
+
+    function saveEmrNote() {
+      const note = document.getElementById('emrNewNote').value;
+      if (!note.trim()) {
+        showToast('Please enter clinical encounter notes.', 'warning');
+        return;
+      }
+      const timeline = document.getElementById('emrHistoryTimeline');
+      const item = document.createElement('div');
+      item.className = 'relative pl-8 space-y-1 animate-fadeIn';
+      item.innerHTML = `
+        <div class="absolute left-1.5 top-1.5 w-3.5 h-3.5 rounded-full bg-brand-500 ring-4 ring-slate-950"></div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white">Live Clinical Note Recorded</span>
+          <span class="text-[10px] font-mono text-brand-400">Just Now · ${document.getElementById('currentUserName').textContent}</span>
+        </div>
+        <p class="text-xs text-slate-300">${note}</p>
+      `;
+      timeline.insertBefore(item, timeline.firstChild);
+      document.getElementById('emrNewNote').value = '';
+      showToast('Encounter note digitally signed and appended to longitudinal record.', 'success');
+    }
+
+    function insertIcd(code) {
+      const note = document.getElementById('emrNewNote');
+      note.value += ` [Diagnosis: ${code}] `;
+      note.focus();
+    }
+
+    function downloadEMRPdf() {
+      showToast('Generating encrypted PDF for Marcus Vance (MRN-8842)...', 'info');
+      setTimeout(() => {
+        showToast('EMR PDF package downloaded successfully.', 'success');
+      }, 1200);
+    }
+
+    // Smart Doctor Recommendation based on NLP symptoms
+    function runSmartDoctorRecommendation() {
+      const query = document.getElementById('symptomTriageInput').value.toLowerCase();
+      const resultBox = document.getElementById('aiRecommendationResult');
+      if (!query.trim()) {
+        showToast('Please enter symptoms for AI triage analysis.', 'warning');
+        return;
+      }
+
+      resultBox.classList.remove('hidden');
+      if (query.includes('chest') || query.includes('heart') || query.includes('arm')) {
+        resultBox.innerHTML = `
+          <div class="font-bold text-white mb-1 flex items-center gap-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> Recommended Specialist: Cardiology
+          </div>
+          <p>Matched with <strong>Dr. Elena Rostova</strong> (99.2% match based on cardiac triage indicators). Recommended slot: Today at 03:00 PM.</p>
+        `;
+      } else if (query.includes('sugar') || query.includes('thirsty') || query.includes('thyroid')) {
+        resultBox.innerHTML = `
+          <div class="font-bold text-white mb-1 flex items-center gap-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> Recommended Specialist: Endocrinology
+          </div>
+          <p>Matched with <strong>Dr. Sarah Jenkins</strong> (96.4% match for metabolic symptoms).</p>
+        `;
+      } else {
+        resultBox.innerHTML = `
+          <div class="font-bold text-white mb-1 flex items-center gap-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> Recommended Specialist: Internal Medicine / Nephrology
+          </div>
+          <p>Matched with <strong>Dr. David Chen</strong> for general diagnostic workup.</p>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function quickBookDoc(docName) {
+      document.getElementById('bookingModal').classList.remove('hidden');
+      document.getElementById('bookDoctor').value = docName;
+    }
+
+    function openBookingModal() {
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+    }
+
+    function confirmBooking() {
+      const patient = document.getElementById('bookPatient').value;
+      const doc = document.getElementById('bookDoctor').value;
+      showToast(`Appointment confirmed for ${patient} with ${doc}`, 'success');
+      closeBookingModal();
+    }
+
+    // Prescription & Print functions
+    function addRxItem() {
+      const drug = document.getElementById('rxDrugSelect').value;
+      const freq = document.getElementById('rxFreqSelect').value;
+      const dur = document.getElementById('rxDurationInput').value;
+      const ref = document.getElementById('rxRefillsInput').value;
+
+      const container = document.getElementById('currentRxItems');
+      const div = document.createElement('div');
+      div.className = 'p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 animate-fadeIn';
+      div.innerHTML = `
+        <div class="flex justify-between font-bold text-white text-xs">
+          <span>${drug}</span>
+          <span class="text-brand-400 font-mono">#${dur}</span>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Sig: ${freq}. Refills: ${ref}</div>
+      `;
+      container.appendChild(div);
+      showToast(`Added ${drug} to digital prescription.`, 'success');
+    }
+
+    function printPrescriptionDoc() {
+      window.print();
+    }
+
+    function signAndSendRx() {
+      showToast('Cryptographic signature generated. Prescription dispatched to Hospital Central Pharmacy via e-Rx.', 'success');
+    }
+
+    // Lab & Inventory Quick Actions
+    function viewLabDetail(test, val) {
+      showToast(`Viewing digital pathology report for ${test} (${val}).`, 'info');
+    }
+
+    function quickRestock(drug) {
+      showToast(`Purchase Order #PO-${Math.floor(1000 + Math.random()*9000)} created for ${drug}.`, 'success');
+    }
+
+    function downloadInvoicePdf(invId, patient, amount) {
+      showToast(`Exporting invoice ${invId} for ${patient} (${amount}) to PDF...`, 'info');
+    }
+
+    // Audit Logs Rendering
+    function renderAuditLogs() {
+      const body = document.getElementById('auditLogsBody');
+      if (!body) return;
+
+      const logs = [
+        { time: '2024-10-28 10:32:15', actor: 'Dr. Elena Rostova', role: 'Doctor', action: 'POST /api/ai/predict/diabetes', target: 'MRN-8842', ip: '192.168.1.104', status: '200 OK' },
+        { time: '2024-10-28 10:28:44', actor: 'Vikram Malhotra', role: 'Lab Tech', action: 'PUT /api/lab/reports/9921', target: 'MRN-8842', ip: '192.168.1.188', status: '200 OK' },
+        { time: '2024-10-28 10:14:02', actor: 'Chloe Bennett', role: 'Receptionist', action: 'POST /api/appointments/slots', target: 'MRN-9120', ip: '192.168.1.042', status: '201 Created' },
+        { time: '2024-10-28 09:55:19', actor: 'Liam O’Connor', role: 'Pharmacist', action: 'GET /api/pharmacy/alerts', target: 'INVENTORY', ip: '192.168.1.077', status: '200 OK' }
+      ];
+
+      body.innerHTML = logs.map(l => `
+        <tr>
+          <td class="py-2.5 text-slate-400">${l.time}</td>
+          <td class="py-2.5 text-white font-sans font-semibold">${l.actor}</td>
+          <td class="py-2.5 text-brand-400">${l.role}</td>
+          <td class="py-2.5 text-slate-300 font-bold">${l.action}</td>
+          <td class="py-2.5 text-slate-400">${l.target}</td>
+          <td class="py-2.5 text-slate-400">${l.ip}</td>
+          <td class="py-2.5 text-right"><span class="text-emerald-400 font-bold">${l.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // Notifications Feed
+    function renderNotifications() {
+      const list = document.getElementById('notifList');
+      if (!list) return;
+
+      list.innerHTML = state.notifications.map(n => `
+        <div class="py-2.5 flex items-start gap-2.5 hover:bg-slate-900/50 p-2 rounded-xl transition-all">
+          <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.type === 'rose' ? 'bg-rose-500' : (n.type === 'amber' ? 'bg-amber-400' : 'bg-emerald-400')}"></span>
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold text-white flex items-center justify-between gap-4">
+              <span>${n.title}</span>
+              <span class="text-[9px] font-mono text-slate-400">${n.time}</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-snug">${n.text}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearNotifs() {
+      state.notifications = [];
+      renderNotifications();
+      document.getElementById('notifBadge').classList.add('hidden');
+      showToast('All notifications cleared.', 'info');
+    }
+
+    // Charts Initialization
+    function initCharts() {
+      // 1. Vitals Longitudinal Chart in EMR Tab
+      const ctxVitals = document.getElementById('vitalsTrendChart');
+      if (ctxVitals) {
+        window.vitalsChart = new Chart(ctxVitals, {
+          type: 'line',
+          data: {
+            labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+            datasets: [
+              {
+                label: 'Systolic BP (mmHg)',
+                data: [152, 148, 145, 146, 140, 142],
+                borderColor: '#f43f5e',
+                backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                tension: 0.3,
+                fill: true
+              },
+              {
+                label: 'Fasting Glucose (mg/dL)',
+                data: [165, 158, 152, 148, 144, 148],
+                borderColor: '#14b8a6',
+                backgroundColor: 'transparent',
+                borderDash: [4, 4],
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#94a3b8', font: { size: 10 } } }
+            },
+            scales: {
+              x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', font: { size: 9 } } },
+              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', font: { size: 9 } } }
+            }
+          }
+        });
+      }
+
+      // 2. Hospital Inpatient Admissions (Analytics Tab)
+      const ctxAdm = document.getElementById('admissionsChart');
+      if (ctxAdm) {
+        window.admChart = new Chart(ctxAdm, {
+          type: 'bar',
+          data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+              {
+                label: 'Admissions',
+                data: [42, 58, 65, 50, 48, 30, 24],
+                backgroundColor: '#14b8a6',
+                borderRadius: 6
+              },
+              {
+                label: 'Discharges',
+                data: [38, 45, 60, 55, 52, 28, 20],
+                backgroundColor: '#38bdf8',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#94a3b8', font: { size: 10 } } }
+            },
+            scales: {
+              x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', font: { size: 10 } } },
+              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      // 3. AI CDSS Disease Donut
+      const ctxDonut = document.getElementById('diseaseDonutChart');
+      if (ctxDonut) {
+        window.diseaseChart = new Chart(ctxDonut, {
+          type: 'doughnut',
+          data: {
+            labels: ['Diabetes', 'Cardiovascular', 'Hypertension', 'Kidney CKD'],
+            datasets: [{
+              data: [38, 32, 18, 12],
+              backgroundColor: ['#14b8a6', '#f43f5e', '#f59e0b', '#818cf8'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 9 }, boxWidth: 10 } }
+            },
+            cutout: '70%'
+          }
+        });
+      }
+    }
+
+    // Toast Notification System
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      
+      let borderCol = 'border-slate-800 text-slate-200';
+      let icon = 'info';
+      if (type === 'success') {
+        borderCol = 'border-emerald-500/40 text-emerald-300';
+        icon = 'check-circle';
+      } else if (type === 'warning') {
+        borderCol = 'border-amber-500/40 text-amber-300';
+        icon = 'alert-triangle';
+      }
+
+      toast.className = `p-3.5 rounded-xl glass-panel border ${borderCol} shadow-2xl flex items-center gap-3 transform transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto text-xs`;
+      toast.innerHTML = `
+        <i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      // Animate In
+      setTimeout(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      }, 50);
+
+      // Dismiss
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Global Search Command Shortcut
+    function setupGlobalSearch() {
+      const input = document.getElementById('globalSearchInput');
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+          e.preventDefault();
+          input.focus();
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && input.value.trim()) {
+          const val = input.value.toLowerCase();
+          if (val.includes('marcus') || val.includes('8842')) {
+            switchTab('emr');
+          } else if (val.includes('prescrip') || val.includes('metformin')) {
+            switchTab('prescriptions');
+          } else if (val.includes('lab') || val.includes('hba1c')) {
+            switchTab('lab');
+          } else {
+            switchTab('cdss');
+          }
+          showToast(`Filtered search query for "${input.value}"`, 'info');
+          input.value = '';
+        }
+      });
+    }
+
+    // Modal Control functions
+    function openApiDocModal() {
+      document.getElementById('apiDocModal').classList.remove('hidden');
+    }
+    function closeApiDocModal() {
+      document.getElementById('apiDocModal').classList.add('hidden');
+    }
+    function openNewPatientModal() {
+      showToast('Opening Patient Registration wizard...', 'info');
+    }
+    function openNewLabOrderModal() {
+      showToast('Pathology specimen ordering panel opened.', 'info');
+    }
+    function openAddDrugModal() {
+      showToast('Formularies & stock intake modal ready.', 'info');
+    }
+    function openNewInvoiceModal() {
+      showToast('Itemized Superbill generator initialized.', 'info');
+    }
+  </script>
+</body>
+</html>
